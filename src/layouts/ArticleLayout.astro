@@ -4,11 +4,9 @@ import type { MarkdownHeading } from 'astro';
 import { Image } from 'astro:assets';
 import Layout from './Layout.astro';
 import { resolveCover } from '../lib/media';
-import ReadingProgress from '../components/blog/ReadingProgress.astro';
 import ArticleMeta from '../components/blog/ArticleMeta.astro';
 import ArticleNavigation from '../components/blog/ArticleNavigation.astro';
-import TableOfContents from '../components/blog/TableOfContents.astro';
-import Prose from '../components/content/Prose.astro';
+import ReadingLayout from '../components/content/ReadingLayout.astro';
 
 interface Props {
   post: CollectionEntry<'blog'>;
@@ -17,22 +15,15 @@ interface Props {
 }
 const { post, links, headings } = Astro.props;
 const {data} = post;
-const sections = headings.filter(h => h.depth === 2 || h.depth === 3);
-const toc = sections.length >= 3;
 const cover = resolveCover(data.cover,post.filePath);
 ---
 <Layout title={data.title} description={data.summary}>
-  <ReadingProgress />
   <article data-pagefind-body class="wrap reader" id="top">
     <a href="/blog/">All articles</a>
     <h1 data-pagefind-meta="title" lang={data.lang}>{data.title}</h1>
     <ArticleMeta {post} />
     {cover && <Image class="cover" src={cover.source} alt={cover.alt} loading="eager" />}
-    <div class:list={['reading-grid',{toc}]}>
-      {toc && <TableOfContents {sections} />}
-      <Prose lang={data.lang}><slot /></Prose>
-    </div>
-    <a class="back" href="#top">Back to top</a>
+    <ReadingLayout {headings} lang={data.lang}><slot /></ReadingLayout>
     <ArticleNavigation {links} />
   </article>
 </Layout>
@@ -47,16 +38,12 @@ const cover = resolveCover(data.cover,post.filePath);
   .reader { max-width:1000px; padding-block:48px 80px; overflow-wrap:anywhere }
   .reader h1 { font-size:clamp(2rem,4vw,2.75rem); line-height:1.22; letter-spacing:-.045em; font-weight:600; margin:24px 0 16px; text-wrap:balance }
   .reader .cover { margin-top:24px; width:100%; height:auto; border-radius:12px }
-  .reading-grid { margin-top:32px }
   @media(min-width:1024px){
-    .reading-grid.toc { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:48px; align-items:start }
-    .reader:has(.reading-grid:not(.toc)) { max-width:740px }
+    .reader:has(:global(.reading-grid:not(.toc))) { max-width:740px }
   }
   .reader > a { color:var(--accent); text-decoration-color:currentColor }
   .reader > a:is(:hover,:focus-visible) { text-decoration-thickness:2px }
   .reader > a { display:inline-flex; align-items:center; min-height:44px }
-  .reader .back { display:none; margin-top:40px }
-  .reader.long .back { display:inline-block }
   @media(max-width:600px){
     .reader { padding-block:24px 56px }
   }

@@ -1,0 +1,34 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Prose from './Prose.astro';
+import ReadingProgress from './ReadingProgress.astro';
+import TableOfContents from './TableOfContents.astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  lang: string;
+  project?: boolean;
+}
+const { headings, lang, project = false } = Astro.props;
+const sections = headings.filter(h => h.depth === 2 || h.depth === 3);
+const toc = sections.length >= 3;
+---
+<div data-reading data-project={project ? '' : undefined}>
+  <ReadingProgress />
+  <div class:list={['reading-grid', { toc }]}>
+    {toc && <TableOfContents {sections} />}
+    <Prose {lang}><slot /></Prose>
+  </div>
+  <a class="back" href="#top" data-pagefind-ignore>Back to top</a>
+</div>
+<style>
+  [data-reading] { --reading-accent:var(--accent); --progress-color:var(--mauve); margin-top:32px; overflow-wrap:anywhere }
+  [data-project] { --reading-accent:var(--peach); --progress-color:var(--peach); margin-block:40px 64px }
+  [data-project] .reading-grid:not(.toc) :global(.prose) { margin-inline:auto }
+  .back { display:none; margin-top:40px; min-height:44px; color:var(--reading-accent); text-decoration-color:currentColor }
+  .long .back { display:inline-block }
+  .back:is(:hover,:focus-visible) { text-decoration-thickness:2px }
+  @media(min-width:1024px){
+    .reading-grid.toc { display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:48px; align-items:start }
+  }
+</style>

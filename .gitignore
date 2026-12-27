@@ -3,6 +3,9 @@ dist/
 
 # generated types
 .astro/
+.wrangler/
+.dev.vars
+.dev.vars.*
 
 # dependencies
 node_modules/
@@ -44,4 +47,8 @@ CLAUDE.md
 !/src/content/blog/.gitkeep
 /src/content/projects/*
 !/src/content/projects/.gitkeep
+!/src/content/projects/tank-tank-tank/
+/src/content/projects/tank-tank-tank/*
+!/src/content/projects/tank-tank-tank/index.mdx
+!/src/content/projects/tank-tank-tank/cover.png
 /tests/fixtures/code-block-test.mdx

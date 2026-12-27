@@ -13,7 +13,7 @@ const { sections } = Astro.props;
 </aside>
 <script>
   document.addEventListener('astro:page-load', () => {
-    const details = document.querySelector('.reader aside details');
+    const details = document.querySelector('.reading-grid > aside details');
     if (details instanceof HTMLDetailsElement) {
       const controller = new AbortController();
       const desktop = matchMedia('(min-width:1024px)');
@@ -26,10 +26,10 @@ const { sections } = Astro.props;
 </script>
 <style>
   aside { margin-bottom:24px; font-size:.94rem }
-  summary { font-weight:600; cursor:pointer; line-height:44px }
+  summary { color:var(--reading-accent); font-weight:600; cursor:pointer; line-height:44px }
   aside a { display:block; min-height:44px; padding:10px 0; color:var(--muted) }
   aside a:not(:hover) { text-decoration:none }
-  aside a:is(:hover,:focus-visible), summary:is(:hover,:focus-visible) { color:var(--accent) }
+  aside a:is(:hover,:focus-visible), summary:is(:hover,:focus-visible) { color:var(--reading-accent) }
   aside .sub { padding-left:16px }
   @media(min-width:1024px){
     aside { grid-area:1/2; position:sticky; top:32px; max-height:85vh; overflow:auto; padding:6px 8px 6px 18px; border-left:1px solid var(--rule) }
