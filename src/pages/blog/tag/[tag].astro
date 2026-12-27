@@ -1,0 +1,10 @@
+---
+import Archive from '../../../components/blog/Archive.astro';
+import { publicContent } from '../../../lib/content';
+import { groupTags } from '../../../lib/policy';
+export async function getStaticPaths() {
+  const { blog } = await publicContent();
+  return [...groupTags(blog).keys()].map(tag => ({params:{tag}}));
+}
+---
+<Archive tag={Astro.params.tag} />

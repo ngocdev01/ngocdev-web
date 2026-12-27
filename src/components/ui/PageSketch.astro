@@ -1,0 +1,39 @@
+---
+interface Props { subject: 'notebook' | 'cube' | 'nodes' | 'desk' }
+const { subject } = Astro.props;
+---
+<svg class={subject} viewBox="0 0 144 92" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path opacity=".45" stroke-width="1" d="M4 23h9m-4-5v10m119 42h9m-4-5v10M15 71h115" stroke-dasharray="3 3"/>
+  {subject === 'notebook' && <g>
+    <path d="M19 27Q45 15 71 31Q96 14 124 25L125 69Q97 58 71 75Q46 60 18 70Z M71 29Q69 53 71 76"/>
+    <path d="M14 32L13 76Q45 65 70 80Q96 66 131 75L129 30" stroke-width="1.2"/>
+    <path class="fine" d="M29 33Q43 29 60 37M29 40Q42 36 59 44M29 47Q39 44 50 48M83 57L95 49L109 56L96 63Z"/>
+    <path stroke="var(--peach)" d="M85 43L112 10L117 14L90 47L82 50Z M85 43L90 47M109 15L113 18"/>
+  </g>}
+  {subject === 'cube' && <g>
+    <path class="fine" stroke-dasharray="3 4" d="M36 22V68M108 22V68M72 5V87"/>
+    <path d="M34 22L72 3L110 22L72 41Z M36 21V29L72 48L108 29V21M72 40V49"/>
+    <path d="M36 48L72 67L108 48V68L72 87L36 68Z M72 66V87M36 48L55 38M108 48L89 38"/>
+    <path class="fine" d="M76 68l6-6m-6 12 15-16m-14 22 24-26m-14 21 17-18m-7 12 7-7M40 60l5-5m-5 10 9-8m-3 12 7-8"/>
+  </g>}
+  {subject === 'nodes' && <g>
+    <path d="M30 27L63 42M30 67L63 51M80 41L106 20M81 50L112 63"/>
+    <path class="fine" stroke-dasharray="3 4" d="M23 30V64M31 22L105 16M117 22L120 56M30 73L115 69"/>
+    <path d="M14 22L22 14L31 21L23 30ZM14 71L23 63L31 71L23 79Z"/>
+    <circle cx="112" cy="15" r="8"/><circle cx="121" cy="67" r="10"/>
+    <path stroke="var(--mauve)" d="M60 40L72 33L84 40V53L72 60L60 53Z M60 40L72 47L84 40M72 47V60"/>
+  </g>}
+  {subject === 'desk' && <g>
+    <path d="M11 65Q72 64 133 65M20 65V82M124 65V80M34 13L104 12L105 51L33 52Z M34 44H104M65 52L62 60H78L74 52"/>
+    <path class="fine" d="M45 23L51 28L45 33M55 34H67M39 70L34 75M44 70L39 75M49 70L44 75"/>
+    <path stroke="var(--peach)" d="M112 49H127L125 64H114ZM127 51Q138 55 126 60M118 43Q114 39 119 35"/>
+    <path stroke="var(--blue)" d="M79 24L87 20L95 24V33L87 37L79 33ZM79 24L87 28L95 24M87 28V37"/>
+  </g>}
+</svg>
+<style>
+  svg { width:clamp(70px,12vw,128px); height:auto; flex:none; color:var(--accent) }
+  .cube { color:var(--peach) }
+  .nodes { color:var(--teal) }
+  .desk { color:var(--mauve) }
+  .fine { stroke-width:1.15; opacity:.8 }
+</style>

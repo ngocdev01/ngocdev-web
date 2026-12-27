@@ -1,0 +1,29 @@
+---
+import PageSketch from '../components/ui/PageSketch.astro';
+import Layout from '../layouts/Layout.astro';
+import { site } from '../config/site';
+import { discover } from '../lib/discovery';
+export function getStaticPaths(){
+  return site.publishAbout || import.meta.env.DEV ? [{params:{profile:'about'}}] : [];
+}
+const {entries} = await discover();
+const hasGame = entries.some(entry => entry.collection === 'projects' && entry.id === 'tank-tank-tank');
+const profiles = Object.entries(site.profiles);
+---
+<Layout title="About" description="NgocDev on building games with Unity and writing about the details behind them.">
+  <article class="wrap directory bio" data-pagefind-body>
+    <h1 class="sketch-title" data-pagefind-meta="title">About me<PageSketch subject="desk" /></h1>
+    <p>Hi, I’m NgocDev. I build games in Unity and write about how they work.</p>
+    <p>One question I keep coming back to is how much a player can tell from a single frame. Can you see which way a turret points? Can you predict where a shot will land before you fire?</p>
+    <p>In {hasGame ? <a href="/projects/tank-tank-tank/">TankTankTank</a> : 'TankTankTank'}, my Android roguelike, I worked on the gameplay, programming and 3D art. The aiming line on the homepage comes from that game.</p>
+    <h2>What I’m exploring</h2>
+    <p>My <a href="/blog/">notes</a> cover small experiments in C#, toon shading and performance on Android. You can see how those ideas come together in my <a href="/projects/">projects</a>.</p>
+    {profiles.length > 0 && <nav aria-label="Contact">{profiles.map(([name,url]) => <a href={url}>{name}</a>)}</nav>}
+  </article>
+</Layout>
+<style>
+  .bio { max-width:66ch; font-size:clamp(1.0625rem,2vw,1.125rem); line-height:1.8 }
+  .bio p { margin-bottom:20px }
+  .bio h2 { margin:36px 0 12px }
+  nav { display:flex; flex-wrap:wrap; gap:20px }
+</style>

@@ -1,0 +1,25 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { discover } from '../../lib/discovery';
+import { entryUrl } from '../../lib/urls';
+export async function getStaticPaths(){
+  const {tags} = await discover();
+  return [...tags].map(([tag,group]) => ({ params:{tag}, props:{group} }));
+}
+const {group} = Astro.props;
+---
+<Layout title={group.name}>
+  <section class="wrap directory">
+    <a href="/tags/">All tags</a>
+    <h1>{group.name}</h1>
+    <ul class="matches">
+      {group.entries.map(({collection,id,data}) => <li>
+        <small>{collection === 'blog' ? 'Article' : 'Project'}</small>
+        <div lang={data.lang}>
+          <h2><a href={entryUrl(collection,id)}>{data.title}</a></h2>
+          <p>{data.summary}</p>
+        </div>
+      </li>)}
+    </ul>
+  </section>
+</Layout>

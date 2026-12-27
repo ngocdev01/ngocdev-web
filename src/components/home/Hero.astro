@@ -1,0 +1,46 @@
+---
+import Arena from './Arena.astro';
+interface Props { solo: boolean }
+const { solo } = Astro.props;
+---
+<div class:list={['hero',{solo}]}>
+  <div data-pagefind-body>
+    <h1 data-pagefind-meta="title">Hello, I'm <span>NgocDev</span></h1>
+    <p>I build games in Unity and write about how they work.</p>
+  </div>
+  <Arena />
+</div>
+<style>
+  :global(body:has(main > .hero)) { isolation:isolate }
+  .hero {
+    position:relative;
+    display:grid;
+    align-items:center;
+    grid-template-columns:1fr 1fr;
+    padding-block:24px;
+    padding-inline:max(32px, (100% - 1120px) / 2);
+  }
+  .solo { flex:1; padding-block:64px }
+  /* Extend the same grid behind the variable-height header. */
+  .hero::before {
+    content:"";
+    position:absolute;
+    inset:-100svh 0 0;
+    z-index:-1;
+    pointer-events:none;
+    mask-image:linear-gradient(black 100svh, transparent 100%);
+    background:radial-gradient(circle, color-mix(in srgb,var(--blue) 13%,transparent) .8px, transparent 1.1px) center 100svh / 28px 28px;
+  }
+  h1 { font-size:clamp(1.6rem,3vw,2.25rem); font-weight:400; line-height:1.25; letter-spacing:-.045em }
+  h1 span { display:block; margin-top:6px; color:var(--accent); font:700 min(17vw,4.75rem)/1.15 var(--display); letter-spacing:-.045em }
+  .hero p { margin-top:22px; font-size:clamp(1.1rem,1.7vw,1.25rem); max-width:33ch; line-height:1.6; text-wrap:balance }
+  p { color:var(--muted) }
+  @media(min-width:760px){
+    h1 span { font-size:min(6.4vw,4.75rem) }
+  }
+  @media(max-width:759px){
+    .hero { grid-template-columns:100%; align-content:center; gap:20px; padding:40px 20px 0 }
+    .solo { padding-bottom:32px }
+    .hero :global(svg) { max-width:390px; margin-inline:auto }
+  }
+</style>

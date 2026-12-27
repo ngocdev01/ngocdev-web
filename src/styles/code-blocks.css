@@ -1,0 +1,13 @@
+.prose :not(pre)>code { color:var(--teal); background:var(--code-background); padding:2px 5px; border-radius:4px; font-size:.9em }
+.prose pre,.code-bar { background:var(--code-background)!important; border-radius:10px }
+.prose pre { font-size:.9rem; padding:20px; overflow:auto; line-height:1.7 }
+.code-bar { margin-top:24px; padding-inline:16px; display:flex; align-items:center; gap:12px; min-height:44px; border-bottom:1px solid var(--rule); border-radius:10px 10px 0 0 }
+.code-bar .metadata { color:var(--teal); font-size:.8rem; overflow-wrap:anywhere }
+.code-bar button { margin-left:auto; font-size:.85rem; min-height:44px; color:var(--accent) }
+.code-bar button.copied { color:var(--green) }
+.code-bar button:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:4px }
+.code-bar + pre { margin-top:0; border-radius:0 0 10px 10px; padding-top:14px }
+.prose .astro-code, .prose .astro-code span { color:var(--shiki-dark, var(--text)) }
+:root[data-theme=latte] .prose :is(.astro-code, .astro-code span) {
+  color:color-mix(in srgb, var(--shiki-light, var(--text)) 62%, black);
+}

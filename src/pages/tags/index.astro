@@ -1,0 +1,25 @@
+---
+import PageSketch from '../../components/ui/PageSketch.astro';
+import Layout from '../../layouts/Layout.astro';
+import { discover } from '../../lib/discovery';
+import { tagUrl } from '../../lib/urls';
+const {tags} = await discover();
+const sorted = [...tags].sort(([,a],[,b]) => a.name.localeCompare(b.name));
+---
+<Layout title="Tags">
+  <section class="wrap directory">
+    <h1 class="sketch-title">Tags<PageSketch subject="nodes" /></h1>
+    {!sorted.length && <p>Tags will appear with the first article or project. <a href="/">Return home</a></p>}
+    <ul class="metadata">
+      {sorted.map(([id,group]) => <li><a href={tagUrl(id)}>
+        {group.name}<span>{group.entries.length}</span>
+      </a></li>)}
+    </ul>
+  </section>
+</Layout>
+<style>
+  ul { padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:0 48px }
+  li a { display:flex; justify-content:space-between; gap:16px; padding:18px 0; border-bottom:1px solid var(--rule) }
+  li a:not(:hover) { text-decoration:none }
+  span { color:var(--accent); font-variant-numeric:tabular-nums }
+</style>

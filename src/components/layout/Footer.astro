@@ -1,0 +1,15 @@
+---
+import { site } from '../../config/site';
+---
+<footer class="wrap" transition:persist="site-footer" transition:animate="none"><span class="signature">
+    <svg width="21" height="24" viewBox="0 0 21 24" fill="none" stroke="var(--blue)" stroke-linejoin="round" aria-hidden="true">
+      <path d="M1 7L10.5 1L20 7V17L10.5 23L1 17Z M1 7L10.5 13L20 7M10.5 13V23"/>
+      <path d="M1 17L10.5 11L20 17M10.5 11V1" opacity=".5" stroke-dasharray="2 2"/>
+    </svg>
+    © {new Date().getFullYear()} {site.name}</span>{Astro.site && <a href="/rss.xml">RSS</a>}<span>Built with <a href="https://astro.build/">Astro</a></span></footer>
+<style>
+  .signature { display:flex; align-items:center; gap:9px }
+  footer { display:flex; align-items:center }
+  footer a { display:inline-flex; min-width:44px; min-height:44px; align-items:center }
+  footer { flex-wrap:wrap; gap:8px; justify-content:space-between; padding:16px 0; color:var(--muted); font-size:.875rem; border-top:1px solid var(--rule) }
+</style>

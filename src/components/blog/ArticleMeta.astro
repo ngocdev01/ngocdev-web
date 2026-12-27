@@ -1,0 +1,21 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { tagId } from '../../lib/urls';
+interface Props { post: CollectionEntry<'blog'> }
+const { post } = Astro.props;
+const {data} = post;
+const minutes = Math.max(1, Math.ceil((post.body ?? '').trim().split(/\s+/).length / 200));
+const date = new Intl.DateTimeFormat('en',{dateStyle:'long',timeZone:'UTC'});
+---
+<div class="meta metadata">
+  <time datetime={data.publishedAt}>{date.format(new Date(data.publishedAt))}</time>
+  <span class="duration">{minutes} min read</span>
+  {data.tags.map(name => <a href={'/tags/'+tagId(name)+'/'}>{name}</a>)}
+</div>
+<style>
+  .meta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 22px; color:var(--muted) }
+  .meta a { line-height:44px; min-width:44px }
+  @media(max-width:600px){
+    .duration { flex:1 0 40% }
+  }
+</style>

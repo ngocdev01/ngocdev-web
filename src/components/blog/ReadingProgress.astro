@@ -1,0 +1,29 @@
+<div class="reading-meter" aria-hidden="true"></div>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const reader = document.querySelector('.reader');
+    if (!reader) return;
+    const controller = new AbortController();
+    const {signal} = controller;
+    const meter = document.querySelector<HTMLElement>('.reading-meter')!;
+    const prose = document.querySelector<HTMLElement>('.prose')!;
+    const progress = () => {
+      const bounds = prose.getBoundingClientRect();
+      const long = bounds.height > innerHeight;
+      reader.classList.toggle('long',long);
+      meter.hidden = !long;
+      meter.style.transform = 'scaleX(' + Math.min(1,Math.max(0,scrollY / Math.max(1, scrollY + bounds.bottom - innerHeight))) + ')';
+    }
+    const observer = new ResizeObserver(progress);
+    observer.observe(prose);
+    document.addEventListener('astro:before-swap', () => {
+      controller.abort();
+      observer.disconnect();
+    }, {once:true});
+    addEventListener('scroll', progress, {passive:true,signal});
+    addEventListener('resize', progress, {signal});
+  });
+</script>
+<style>
+  .reading-meter { position:fixed; inset:0 0 auto; height:3px; background:var(--mauve); transform:scaleX(0); transform-origin:left; z-index:2 }
+</style>

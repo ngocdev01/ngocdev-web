@@ -1,0 +1,20 @@
+---
+import PageSketch from '../../components/ui/PageSketch.astro';
+import Layout from '../../layouts/Layout.astro';
+import ProjectRow from '../../components/projects/ProjectRow.astro';
+import { publicContent } from '../../lib/content';
+import { galleryProjects } from '../../lib/projects';
+const projects = await galleryProjects((await publicContent()).projects);
+---
+<Layout title="Projects" description="Games and development experiments by NgocDev.">
+  <div class="wrap gallery">
+    <h1 class="sketch-title">Projects<PageSketch subject="cube" /></h1>
+    {projects.map((project,index) => <ProjectRow {project} number={index + 1} />)}
+    {!projects.length && <p>No projects published yet. <a href="/">Return home</a></p>}
+  </div>
+</Layout>
+<style>
+  .gallery { padding-block:56px 80px; max-width:1040px }
+  h1 { font:700 clamp(2rem,5vw,2.75rem) var(--display); margin-bottom:12px }
+  @media(max-width:759px){ .gallery { padding-block:32px 48px } }
+</style>

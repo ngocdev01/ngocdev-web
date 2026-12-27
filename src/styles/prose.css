@@ -1,0 +1,13 @@
+.prose { max-width:66ch; min-width:0; font-size:clamp(1.0625rem,1.7vw,1.125rem); line-height:1.75 }
+.prose p + p { margin-top:1.2em }
+.prose :is(h2,h3) { scroll-margin-top:28px; margin:1.6em 0 .55em; line-height:1.35 }
+.prose img { max-width:100%; height:auto; border-radius:8px }
+.prose a { color:var(--accent); text-decoration-color:currentColor }
+.prose a:is(:hover,:focus-visible) { text-decoration-thickness:2px }
+.prose blockquote { margin:24px 0; position:relative; padding-left:23px; color:var(--muted) }
+
+.prose blockquote::before {
+  content:""; position:absolute; inset:0 auto 0 0; width:4px;
+  background:var(--mauve);
+  clip-path:polygon(28% 0,95% 1%,78% 38%,100% 72%,66% 100%,12% 98%,22% 65%,0 30%);
+}

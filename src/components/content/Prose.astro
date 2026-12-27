@@ -1,0 +1,6 @@
+---
+import '../../styles/prose.css';
+import '../../styles/code-blocks.css';
+interface Props { lang?: string }
+---
+<div class="prose" lang={Astro.props.lang}><slot /></div>

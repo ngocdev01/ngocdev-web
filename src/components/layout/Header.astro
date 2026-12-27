@@ -1,0 +1,106 @@
+---
+import { Search } from '@lucide/astro';
+const iconProps = { size: 22, 'stroke-width': 1.75, 'aria-hidden': true } as const;
+import { site } from '../../config/site';
+import ThemeToggle from './ThemeToggle.astro';
+const sections = [
+  {href:'/blog/',label:'Blog'}, {href:'/projects/',label:'Projects'},
+  {href:'/tags/',label:'Tags'},
+  ...(site.publishAbout || import.meta.env.DEV ? [{href:'/about/',label:'About'}] : []),
+];
+---
+<header class="wrap" transition:persist="site-header" transition:animate="none">
+  <a class="brand" href="/"><img src="/favicon.svg" width="32" height="28" alt="" />{site.name}</a>
+  <button hidden id="menu" aria-expanded="false" aria-controls="navigation">Menu</button>
+  <nav id="navigation" aria-label="Main">
+    {sections.map(s => <a href={s.href} aria-current={Astro.url.pathname === s.href ? "page" : Astro.url.pathname.startsWith(s.href) ? "location" : undefined}>{s.label}</a>)}
+    <a href="/search/" class="search" aria-current={Astro.url.pathname === '/search/' ? 'page' : undefined} aria-label="Search" title="Search (Ctrl or ⌘ + K)">
+      <Search {...iconProps} />
+      <span>Search</span>
+    </a>
+  </nav>
+  <ThemeToggle />
+</header>
+<script>
+  import { navigate } from 'astro:transitions/client';
+  const menu = document.querySelector<HTMLButtonElement>('#menu')!;
+  const nav = document.querySelector<HTMLElement>('#navigation')!;
+  menu.hidden = false;
+  const setMenu = (open: boolean) => {
+    menu.setAttribute('aria-expanded',String(open));
+    nav.classList.toggle('open',open);
+  };
+  matchMedia('(min-width:760px)').addEventListener('change', () => setMenu(false));
+  menu.onclick = () => setMenu(menu.getAttribute('aria-expanded') !== 'true');
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      menu.focus();
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      const input = document.querySelector<HTMLInputElement>('#query');
+      if (input) { setMenu(false); input.focus(); input.select(); }
+      else void navigate('/search/');
+    }
+  });
+  document.addEventListener('click',event => {
+    if (event.target instanceof Element && !event.target.closest('header')) setMenu(false);
+  });
+  document.addEventListener('astro:before-swap', () => setMenu(false));
+  document.addEventListener('astro:page-load', () => {
+    for (const link of nav.querySelectorAll('a')) {
+      const path = new URL(link.href).pathname;
+      if (location.pathname.startsWith(path)) {
+        link.setAttribute('aria-current', location.pathname === path ? 'page' : 'location');
+      } else link.removeAttribute('aria-current');
+    }
+  });
+</script>
+<style>
+  header,nav,.brand { display:flex; align-items:center }
+  header { min-height:72px; gap:24px; flex-wrap:wrap; border-bottom:1px solid var(--rule) }
+  .brand { margin-right:auto; font:700 20px var(--display); gap:10px; min-height:44px }
+  header a { text-decoration:none }
+  nav { gap:24px }
+  nav a { line-height:44px; min-width:44px; text-align:center }
+  nav [aria-current] { position:relative; outline-offset:9px }
+  nav [aria-current]::before, nav [aria-current]::after {
+    content:"";
+    position:absolute;
+    inset-block:11px;
+    width:5px;
+    border-block:2px solid var(--accent);
+    pointer-events:none;
+  }
+  nav [aria-current]::before { left:-8px; border-left:2px solid var(--accent) }
+  nav [aria-current]::after { right:-8px; border-right:2px solid var(--accent) }
+  @media (prefers-reduced-motion:no-preference) {
+    nav [aria-current]::before, nav [aria-current]::after {
+      animation:bracket-in 180ms ease-out;
+    }
+    @keyframes bracket-in {
+      from { opacity:0; transform:scaleY(.55) }
+      to { opacity:1; transform:scaleY(1) }
+    }
+  }
+  @media(min-width:760px){
+    .search[aria-current]::before { left:2px }
+    .search[aria-current]::after { right:2px }
+  }
+  button { width:44px; height:44px; border-radius:50%; background:var(--surface); border:1px solid var(--rule) }
+  header :global(svg) { display:block; margin:auto }
+  .search:hover { color:var(--accent) }
+  #menu { display:none; width:auto; border-radius:10px; padding-inline:14px }
+  .search { display:flex; align-items:center; gap:8px; min-height:44px; min-width:44px }
+  .search span { display:none }
+  @media(max-width:759px){
+    header { gap:10px; padding-block:8px; min-height:60px }
+    #menu:not([hidden]) { display:block }
+    nav { order:3; width:100%; flex-wrap:wrap; gap:4px 22px }
+    :global(.js) nav:not(.open) { display:none }
+    .search span { display:inline }
+    .brand { font-size:17px; gap:6px }
+    .brand img { width:26px; height:auto }
+  }
+</style>

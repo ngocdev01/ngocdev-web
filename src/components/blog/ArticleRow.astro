@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { ArrowUpRight } from '@lucide/astro';
+import { entryUrl } from '../../lib/urls';
+interface Props { post: CollectionEntry<'blog'> }
+const { id, data } = Astro.props.post;
+const date = new Intl.DateTimeFormat('en', { month:'short', day:'numeric', year:'numeric', timeZone:'UTC' });
+---
+<article class="entry-row" lang={data.lang}>
+  <time class="metadata" datetime={data.publishedAt}>{date.format(new Date(data.publishedAt))}</time>
+  <h3><a href={entryUrl('blog',id)}>{data.title}</a></h3>
+  <ArrowUpRight class="direction" size={20} aria-hidden="true" />
+  <p>{data.summary}</p>
+</article>
+<style>
+  p,time { color:var(--muted) }
+  h3 a:not(:hover) { text-decoration:none }
+  article { position:relative; display:grid; grid-template-columns:clamp(9rem,16vw,12rem) minmax(0,1fr) 24px; padding-block:30px; border-bottom:1px solid var(--rule) }
+  h3 { font-size:clamp(1.22rem,2vw,1.45rem); letter-spacing:-.025em; color:color-mix(in srgb,var(--text),white 22%) }
+  :global([data-theme="latte"]) h3 { color:var(--text) }
+  article p { grid-column:2; max-width:66ch; margin-top:6px }
+  time { font-size:.8125rem; letter-spacing:.045em; text-transform:uppercase; padding-top:5px }
+  article :global(.direction) { margin-top:5px; color:var(--accent); justify-self:end; pointer-events:none }
+  @media(max-width:759px){
+    article { grid-template-columns:minmax(0,1fr) 24px; padding-block:24px }
+    time { grid-column:1/-1; margin-bottom:6px; padding:0 }
+    article p { grid-column:1/-1 }
+  }
+</style>

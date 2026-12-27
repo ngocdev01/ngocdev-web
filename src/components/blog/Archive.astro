@@ -1,0 +1,56 @@
+---
+import PageSketch from '../ui/PageSketch.astro';
+import Layout from '../../layouts/Layout.astro';
+import { publicContent } from '../../lib/content';
+import { groupTags } from '../../lib/policy';
+import { entryUrl } from '../../lib/urls';
+interface Props { tag?: string }
+const {tag} = Astro.props;
+const {blog} = await publicContent();
+const tags = groupTags(blog);
+const selected = tag ? tags.get(tag) : undefined;
+const posts = selected?.entries ?? blog;
+const years = [...new Set(posts.map(post => post.data.publishedAt.slice(0,4)))];
+const date = new Intl.DateTimeFormat('en',{month:'short',day:'numeric',timeZone:'UTC'});
+---
+<Layout title={selected?.name ?? 'Blog'}>
+  <div class="wrap archive">
+    <h1 class="sketch-title">Blog<PageSketch subject="notebook" /></h1>
+    {tags.size > 0 && <nav class="metadata" aria-label="Filter by tag">
+      <a href="/blog/" aria-current={!tag ? 'page' : undefined}>All</a>
+      {[...tags].map(([id,group]) => <a href={'/blog/tag/'+id+'/'} aria-current={id === tag ? 'page' : undefined}>{group.name}</a>)}
+    </nav>}
+    {!posts.length && <p>No articles yet. <a href="/">Return home</a></p>}
+    {years.map(year => <section>
+      <h2>{year}</h2>
+      <div>{posts.filter(({data})=> data.publishedAt.startsWith(year)).map(({data,id}) =>
+        <article class="entry-row">
+          <time class="metadata" datetime={data.publishedAt}>{date.format(new Date(data.publishedAt))}</time>
+          <div lang={data.lang}>
+            <h3><a href={entryUrl('blog',id)}>{data.title}</a></h3>
+            <p>{data.summary}</p>
+          </div>
+        </article>)}</div>
+    </section>)}
+  </div>
+</Layout>
+<style>
+  .archive { max-width:940px; padding-block:64px 104px }
+  h1 { font:700 clamp(2rem,5vw,2.75rem) var(--display); margin-bottom:20px }
+  nav { display:flex; flex-wrap:wrap; gap:4px 24px; border-bottom:1px solid var(--rule) }
+  nav a { min-width:44px; line-height:44px; color:var(--muted) }
+  nav [aria-current] { color:var(--text); box-shadow:inset 0 -3px var(--accent) }
+  a:not(:hover) { text-decoration:none }
+  section { display:grid; grid-template-columns:16% 1fr; margin-top:48px }
+  h2 { color:var(--accent); line-height:1.2; font-variant-numeric:tabular-nums }
+  time { float:right; margin-left:16px; color:var(--muted) }
+  p { margin-top:8px; color:var(--muted); max-width:58ch }
+  article { position:relative; --frame-top:-12px; --frame-bottom:-12px }
+  article + article { --frame-top:6px; margin-top:24px; border-top:1px solid var(--rule); padding-top:24px }
+  @media(max-width:700px){
+    .archive { padding-block:36px 64px }
+    section { display:block; margin-top:32px }
+    h2 { margin-bottom:20px }
+    time { display:block; float:none; margin:0 0 4px }
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+import { render } from 'astro:content';
+import Artwork from '../../components/projects/Artwork.astro';
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import { publicContent } from '../../lib/content';
+import { galleryProjects } from '../../lib/projects';
+import { resolveCover } from '../../lib/media';
+import { entryUrl, tagId, tagUrl } from '../../lib/urls';
+import Prose from '../../components/content/Prose.astro';
+
+export async function getStaticPaths() {
+  const projects = await galleryProjects((await publicContent()).projects);
+  return projects.map((project,i) => {
+    const next = projects[(i+1) % projects.length];
+    return { params:{slug:project.id}, props:{project, next: projects.length > 1 ? {id:next.id,title:next.data.title} : undefined} };
+  });
+}
+const {project, next} = Astro.props;
+const {data} = project;
+const {Content} = await render(project);
+const cover = resolveCover(data.cover, project.filePath);
+---
+<Layout title={data.title} description={data.summary}>
+  <article data-pagefind-body class="wrap detail" lang={data.lang}>
+    <a href="/projects/">All projects</a>
+    <h1 data-pagefind-meta="title">{data.title}</h1>
+    <p class="summary">{data.summary}</p>
+    {cover && <Artwork><Image src={cover.source} alt={cover.alt} loading="eager" fetchpriority="high" widths={[480,960,1440]} sizes="(max-width:1024px) 100vw, 1000px" /></Artwork>}
+    <div class="facts">
+      <time class="metadata" datetime={data.publishedAt}>{data.publishedAt.slice(0,4)}</time>
+      {data.tags.map(tag => <a class="metadata tool" href={tagUrl(tagId(tag))}>{tag}</a>)}
+      {data.sample && <span class="sample">Sample project</span>}
+      {data.linksVerified && data.repository && <a href={data.repository}>Repository</a>}
+      {data.linksVerified && data.demo && <a class="demo" href={data.demo}>Play demo</a>}
+    </div>
+    <Prose><Content /></Prose>
+    <nav data-pagefind-ignore aria-label="More projects">
+      <a href="/projects/">All projects</a>
+      {next && <a href={entryUrl('projects',next.id)}>Next project · {next.title}</a>}
+    </nav>
+  </article>
+</Layout>
+<style>
+  .detail { max-width:1000px; padding-block:40px 64px }
+  h1 { margin:20px 0 8px; font-size:clamp(2rem,4vw,2.75rem); letter-spacing:-.045em; line-height:1.25; font-weight:600 }
+  .summary { color:var(--muted); font-size:1.15rem; max-width:64ch; margin-bottom:28px }
+  .facts,nav { display:flex; flex-wrap:wrap; gap:8px 24px; padding-block:20px }
+  .facts a { display:inline-flex; min-width:44px; min-height:44px; align-items:center }
+  .facts { align-items:center; border-bottom:1px solid var(--rule); color:var(--muted); font-size:.94rem }
+  .tool:is(:hover, :focus-visible) { color:var(--teal); text-decoration-color:currentColor }
+  .demo { color:var(--green); text-decoration-color:currentColor }
+  .sample { color:var(--accent) }
+  .detail > :global(.prose) { margin:40px auto 64px }
+  nav { justify-content:space-between; border-top:1px solid var(--rule) }
+  nav a { line-height:44px }
+  @media(max-width:600px){ .detail { padding-block:24px } }
+</style>

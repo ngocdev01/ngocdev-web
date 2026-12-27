@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/home/Hero.astro';
+import ArticleRow from '../components/blog/ArticleRow.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
+import { publicContent } from '../lib/content';
+import ProjectRow from '../components/projects/ProjectRow.astro';
+import { galleryProjects } from '../lib/projects';
+
+const content = await publicContent();
+const articles = content.blog.slice(0, 3);
+const gallery = await galleryProjects(content.projects);
+const projects = gallery.filter(entry => entry.data.featured).slice(0, 2);
+---
+<Layout>
+  <Hero solo={!articles.length && !projects.length} />
+  {articles.length > 0 && <section class="wrap" id="articles">
+    <SectionHeading number="01" title="Latest articles" href="/blog/" label="All articles" showLink={content.blog.length > 3} />
+    {articles.map(post => <ArticleRow {post} />)}
+  </section>}
+  {projects.length > 0 && <section class="wrap" id="projects">
+    <SectionHeading number={articles.length ? "02" : "01"} title="Selected projects" href="/projects/" label="All projects" showLink={gallery.length > projects.length} />
+    {projects.map((project,index) => <ProjectRow {project} number={index + 1} compact />)}
+  </section>}
+</Layout>
+<style>
+  section { --ink:var(--accent); padding-block:32px 48px; scroll-margin-top:20px }
+  #projects { --ink:var(--peach) }
+  @media(max-width:759px){
+    section { padding-block:24px }
+  }
+</style>

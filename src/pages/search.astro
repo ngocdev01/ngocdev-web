@@ -1,0 +1,108 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { discover } from '../lib/discovery';
+import { entryUrl } from '../lib/urls';
+
+// Pagefind runs after static generation. During development, include local preview entries.
+const preview = import.meta.env.DEV ? (await discover()).entries.map(({id,data,body,collection}) => ({
+  url:entryUrl(collection,id), title:data.title, summary:data.summary,
+  text:[data.title, data.tags.join(' '), data.summary, body].join(' '),
+})) : undefined;
+---
+<Layout title="Search">
+  <section class="wrap directory">
+    <h1>Search</h1>
+    <form role="search">
+      <input id="query" name="q" type="search" aria-label="Search articles and projects" autocomplete="off" placeholder="Search articles and projects" />
+      <button type="reset" hidden>Clear</button>
+    </form>
+    <noscript>Search needs JavaScript. <a href="/tags/">Browse tags</a> instead.</noscript>
+    <p id="status" role="status"></p>
+    <ul class="matches" id="results" data-preview={preview && JSON.stringify(preview)}></ul>
+    <a href="/tags/">Browse all tags</a>
+  </section>
+</Layout>
+<style>
+  form { display:flex; gap:12px; border:1px solid var(--rule); padding:4px 16px; background:var(--surface); border-radius:12px }
+  form:focus-within { outline:2px solid var(--accent); outline-offset:2px }
+  input { font:inherit; color:inherit; background:none; border:none; width:100%; min-width:0; height:48px; outline:0 }
+  input::-webkit-search-cancel-button { display:none }
+  button { min-width:44px; color:var(--accent) }
+  #status { color:var(--muted); margin-top:20px; overflow-wrap:anywhere }
+</style>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    if (!document.getElementById('query')) return;
+    type Match = { url:string; title:string; summary:string };
+    const input = document.querySelector<HTMLInputElement>('#query')!;
+    const clear = document.querySelector<HTMLButtonElement>('button[type=reset]')!;
+    const status = document.querySelector<HTMLElement>('#status')!;
+    const results = document.querySelector<HTMLElement>('#results')!;
+    const preview: (Match & {text:string})[] | undefined = results.dataset.preview && JSON.parse(results.dataset.preview);
+    const normalize = (s:string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d');
+    async function search(q:string):Promise<Match[]> {
+      if (preview) {
+        const terms = normalize(q).split(/\s+/);
+        return preview.filter(row => {
+          const text = normalize(row.text);
+          return terms.every(term => text.includes(term));
+        });
+      }
+      const modulePath = '/pagefind/pagefind.js';
+      const pagefind = await import(/* @vite-ignore */ modulePath);
+      const response = await pagefind.search(q);
+      return Promise.all(response.results.map(async (result:{data:()=>Promise<{url:string;meta:{title:string};excerpt:string}>}) => {
+        const hit = await result.data();
+        const doc = new DOMParser().parseFromString(hit.excerpt,'text/html');
+        return {url:hit.url,title:hit.meta.title,summary:doc.body.textContent ?? ''};
+      }));
+    }
+    let version = 0;
+    let timer:number;
+    document.addEventListener('astro:before-swap', () => {
+      ++version;
+      window.clearTimeout(timer);
+    }, {once:true});
+    function refresh(){
+      const current = ++version;
+      const q = input.value.trim();
+      clear.hidden = !input.value;
+      history.replaceState(history.state,'',q ? '?q='+encodeURIComponent(q) : location.pathname);
+      results.replaceChildren();
+      window.clearTimeout(timer);
+      status.textContent = q ? 'Searching…' : '';
+      if (!q) return;
+      timer = window.setTimeout(async () => {
+        try {
+          const matches = await search(q);
+          if (current !== version) return;
+          status.textContent = matches.length ? matches.length + (matches.length === 1 ? ' result' : ' results') : 'No results for “'+q+'”. Try a shorter phrase.';
+          for (const hit of matches) {
+            const li = document.createElement('li');
+            const type = document.createElement('small');
+            type.textContent = hit.url.startsWith('/blog/') ? 'Article' : hit.url.startsWith('/projects/') ? 'Project' : 'Page';
+            const title = document.createElement('h2');
+            const link = document.createElement('a');
+            link.href = hit.url;
+            link.textContent = hit.title;
+            title.append(link);
+            const desc = document.createElement('p');
+            desc.textContent = hit.summary;
+            const body = document.createElement('div');
+            body.append(title,desc);
+            li.append(type,body);
+            results.append(li);
+          }
+        } catch {
+          if (current === version) status.textContent = 'Search could not load. Try reloading or browse tags.';
+        }
+      },150);
+    }
+    input.form!.onsubmit = event => { event.preventDefault(); refresh() };
+    input.form!.onreset = event => { event.preventDefault(); input.value=''; input.focus(); refresh() };
+    input.oninput = refresh;
+    input.value = new URLSearchParams(location.search).get('q') ?? '';
+    input.focus({preventScroll:true});
+    refresh();
+  });
+</script>

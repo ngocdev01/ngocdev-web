@@ -1,0 +1,78 @@
+---
+// Each grid step moves 32 across and 18 down. Anchor boxes at their rear bottom corner.
+const boxes = [
+  { x: 280, y: 144, size: 2.25, ink: 'var(--mauve)' },
+  { x: 120, y: 126, size: 1, ink: 'var(--blue)' },
+  { x: 440, y: 198, size: 1, ink: 'var(--blue)' },
+  { x: 216, y: 288, size: 1, ink: 'var(--blue)' },
+];
+---
+<svg class="arena" viewBox="0 0 560 350" fill="none" aria-hidden="true">
+  <defs>
+    <pattern id="iso-grid" x="24" width="64" height="36" patternUnits="userSpaceOnUse">
+      <path d="M0 0 64 36M0 36 64 0" stroke="var(--blue)" opacity=".32"/>
+      <circle cx="32" cy="18" r="1.6" fill="var(--blue)" opacity=".55"/>
+    </pattern>
+    <radialGradient id="iso-fade">
+      <stop offset=".56" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="iso-mask"><rect width="560" height="350" fill="url(#iso-fade)"/></mask>
+  </defs>
+  <g mask="url(#iso-mask)">
+    <!-- One extra tile keeps the stationary fade covered throughout the loop. -->
+    <rect class="floor" x="-64" y="-36" width="624" height="386" fill="url(#iso-grid)"/>
+  </g>
+  <g stroke="var(--blue)" opacity=".65" stroke-width="1.4">
+    <path d="M38 62h14m-7-7v14 M508 62h14m-7-7v14 M38 288h14m-7-7v14 M508 288h14m-7-7v14"/>
+    <path d="M362 101h30m-30 83h30" stroke-dasharray="4 4"/>
+    <path d="M386 101v83m-5-78 10-10m-10 93 10-10"/>
+  </g>
+  {boxes.map(({x, y, size, ink}) => (
+    <g transform={`translate(${x} ${y}) scale(${size})`} color={ink}>
+      <path d="M0-37 32-19V18L0 36 -32 18V-19Z" fill="var(--background)"/>
+      <g stroke="currentColor" stroke-linecap="round">
+        <!-- Individual pen strokes run slightly past the corners. -->
+        <path d="M-34-18 Q-17-28 1-37.6 M-1-38 Q18-27 34-18
+          M-33-20 Q-15-9 1 0 M-1 0 Q13-9 33-19.5
+          M-32-21 Q-31 1 -32.5 19 M0-2 Q-1 16 .4 37.5 M32-20 Q31 1 32.4 19
+          M-33 17 Q-19 26 1 36.5 M-1 37 Q15 27 34 17"
+          stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+        <path d="M-30-18 Q-12-32 3-37 M-2-36 Q13-30 28-20
+          M-31-15 Q-33 2 -31 20 M1 3 Q-1 22 1 32 M5 35 Q19 25 31 20"
+          stroke-width=".85" opacity=".65" vector-effect="non-scaling-stroke"/>
+        <path d="M-29 1Q-26-6-22-11 M-29 16L-17-8 M-23 20Q-16 6-11-5
+          M-16 24L-4-1 M-10 27Q-6 20-3 13"
+          stroke-width=".9" opacity=".64" vector-effect="non-scaling-stroke"/>
+        <path d="M3 5l3-8 M3 13Q8 2 12-6 M2 22Q9 6 18-9 M3 29L23-11
+          M8 29Q17 9 29-14 M14 25L29-4 M20 23Q24 13 30 4 M26 19l4-8"
+          stroke-width="1.15" opacity=".82" vector-effect="non-scaling-stroke"/>
+      </g>
+    </g>
+  ))}
+  <g transform="translate(280 45) scale(.35)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="var(--x)">
+      <path d="M0 0Q44 23 89 50L75 48M89 50L81 38"/>
+      <path d="M96 49l9 12m-10-1 11-11" stroke-width="2"/>
+    </g>
+    <g stroke="var(--y)">
+      <path d="M0 0Q-2-51 0-99L-6-86M0-99L6-87"/>
+      <path d="M-5-120l5 7 5-8m-5 8-1 6" stroke-width="2"/>
+    </g>
+    <g stroke="var(--z)">
+      <path d="M0 0Q-44 26-89 50L-81 38M-89 50L-75 48"/>
+      <path d="M-106 50l10-1-10 12 11-1" stroke-width="2"/>
+    </g>
+    <circle r="4" fill="var(--background)" stroke="var(--mauve)" stroke-width="2"/>
+  </g>
+</svg>
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .floor { animation: floor-drift 4s linear infinite }
+    @keyframes floor-drift {
+      to { transform: translate(-64px, 36px) }
+    }
+  }
+  .arena { width:100%; display:block; --x:#f38ba8; --y:#a6e3a1; --z:#89b4fa }
+  :global([data-theme="latte"]) .arena { --x:#d20f39; --y:#348327; --z:#1e66f5 }
+</style>

@@ -1,0 +1,29 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+interface Props { number: string; title: string; href: string; label: string; showLink: boolean }
+const { number, title, href, label, showLink } = Astro.props;
+---
+<div class="heading">
+  <h2><span class="metadata" aria-hidden="true">{number}</span>{title}</h2>
+  {showLink && <a href={href}>{label} <ArrowUpRight size={17} aria-hidden="true" /></a>}
+</div>
+<style>
+  .heading { position:relative; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-bottom:14px; border-bottom:1px solid var(--rule) }
+  .heading::before,.heading::after {
+    content:""; position:absolute; bottom:-5px; width:9px; height:9px;
+    background:linear-gradient(currentColor 0 0) center/1px 100% no-repeat,
+               linear-gradient(currentColor 0 0) center/100% 1px no-repeat;
+    color:var(--ink); opacity:.58;
+  }
+  .heading::before { left:-4px }
+  .heading::after { right:-4px }
+  .heading span::before {
+    content:""; position:absolute; left:0; bottom:-2px; width:18px; height:3px;
+    background:currentColor; clip-path:polygon(0 60%,96% 0,100% 40%,9% 100%);
+  }
+  .heading h2,.heading a { display:flex; align-items:center; gap:6px }
+  .heading span { position:relative; display:flex; align-items:center; gap:14px; color:var(--ink); letter-spacing:.04em }
+  .heading span::after { content:""; height:1.35rem; width:1px; background:currentColor; transform:skew(-20deg); margin-right:9px }
+  .heading a { color:var(--ink); min-height:44px; font-size:.9375rem }
+  .heading a:not(:hover) { text-decoration:none }
+</style>

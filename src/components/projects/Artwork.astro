@@ -1,0 +1,27 @@
+---
+interface Props { number?: number }
+const { number } = Astro.props;
+---
+<figure>
+  <div><slot /></div>
+  {number && <figcaption class="metadata" aria-hidden="true">FIG. {String(number).padStart(2,'0')}</figcaption>}
+</figure>
+<style>
+  figure { margin:0; min-width:0 }
+  div {
+    --edge:linear-gradient(currentColor 0 0);
+    --h:16px 1.5px;
+    --v:1.5px 16px;
+    color:color-mix(in srgb,var(--peach) 68%,transparent);
+    padding:7px;
+    background:
+      var(--edge) top left/var(--h), var(--edge) top right/var(--h),
+      var(--edge) bottom left/var(--h), var(--edge) bottom right/var(--h),
+      var(--edge) top left/var(--v), var(--edge) top right/var(--v),
+      var(--edge) bottom left/var(--v), var(--edge) bottom right/var(--v);
+    background-repeat:no-repeat;
+  }
+  div :global(img) { display:block; width:100%; height:auto; border-radius:4px }
+  figcaption { margin-top:6px; font-size:.75rem; letter-spacing:.09em; color:var(--muted) }
+  @media(max-width:759px){ figure { margin-bottom:16px } }
+</style>

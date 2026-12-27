@@ -1,0 +1,15 @@
+---
+import { render } from 'astro:content';
+import { publicContent } from '../../lib/content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const {blog, adjacent} = await publicContent();
+  return blog.map(post => ({params:{slug:post.id}, props:{post, links:adjacent(post.id)}}));
+}
+const {post,links} = Astro.props;
+const {Content,headings} = await render(post);
+---
+<ArticleLayout {post} {links} {headings}>
+  <Content />
+</ArticleLayout>

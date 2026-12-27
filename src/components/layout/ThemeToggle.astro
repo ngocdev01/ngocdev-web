@@ -1,0 +1,39 @@
+---
+import { Moon, Sun } from '@lucide/astro';
+const iconProps = { size: 22, 'stroke-width': 1.75, 'aria-hidden': true } as const;
+---
+<button hidden id="theme" aria-label="Switch theme">
+  <Sun class="sun" {...iconProps} />
+  <Moon class="moon" {...iconProps} />
+</button>
+<script>
+  const theme = document.querySelector<HTMLButtonElement>('#theme')!;
+  const root = document.documentElement;
+  document.addEventListener('astro:before-swap', event => {
+    const incoming = event.newDocument.documentElement;
+    incoming.classList.add('js');
+    incoming.dataset.theme = root.dataset.theme ?? 'mocha';
+  });
+  function label() {
+    theme.ariaLabel = theme.title = root.dataset.theme === 'latte' ? 'Switch to Mocha (dark)' : 'Switch to Latte (light)';
+  }
+  theme.hidden = false;
+  label();
+  theme.onclick = () => {
+    root.dataset.theme = root.dataset.theme === 'latte' ? 'mocha' : 'latte';
+    try { localStorage.setItem('ngocdev-theme', root.dataset.theme) } catch {}
+    label();
+  };
+</script>
+<style>
+  @media (prefers-reduced-motion:no-preference) {
+    #theme :global(svg) { animation:theme-in 200ms ease-out }
+    @keyframes theme-in {
+      from { opacity:0; transform:rotate(-25deg) }
+      to { opacity:1; transform:rotate(0) }
+    }
+  }
+  button { width:44px; height:44px; border-radius:50%; background:var(--surface); border:1px solid var(--rule) }
+  #theme :global(.moon),:global([data-theme=latte]) #theme :global(.sun) { display:none }
+  :global([data-theme=latte]) #theme :global(.moon) { display:block }
+</style>

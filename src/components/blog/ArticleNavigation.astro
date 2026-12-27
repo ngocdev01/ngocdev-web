@@ -1,0 +1,21 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { entryUrl } from '../../lib/urls';
+interface Props { links?: { previous?: CollectionEntry<'blog'>; next?: CollectionEntry<'blog'> } }
+const { links } = Astro.props;
+---
+<nav data-pagefind-ignore class="adjacent" aria-label="More articles">
+  {links?.previous && <a href={entryUrl('blog',links.previous.id)}><small>Previous article</small>{links.previous.data.title}</a>}
+  {links?.next && <a href={entryUrl('blog',links.next.id)} rel="next"><small>Next article</small>{links.next.data.title}</a>}
+</nav>
+<style>
+  .adjacent { display:flex; gap:20px; border-top:1px solid var(--rule); padding-top:24px; margin-top:40px }
+  .adjacent a { max-width:48%; text-decoration:none; font-weight:600 }
+  .adjacent a:is(:hover,:focus-visible) { color:var(--accent) }
+  .adjacent small { display:block; color:var(--muted); font-weight:400; margin-bottom:6px }
+  .adjacent [rel=next] { margin-left:auto; text-align:right }
+  @media(max-width:600px){
+    .adjacent { flex-direction:column }
+    .adjacent a { max-width:100% }
+  }
+</style>

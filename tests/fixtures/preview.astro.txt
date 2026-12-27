@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from 'astro:content';
+import { publicContent } from '../lib/content';
+import { groupTags } from '../lib/policy';
+import { resolveCover } from '../lib/media';
+import { Image } from 'astro:assets';
+const entries = [...await getCollection('blog'), ...await getCollection('projects')];
+groupTags(entries);
+const visible = await publicContent();
+for (const entry of entries) {
+  if (entry.data.draft && visible.find(entry.collection, entry.id)) throw new Error('Draft leak: ' + entry.id);
+}
+if (entries.every(entry => entry.data.draft) &&
+    (visible.blog.length || visible.projects.length || visible.tags.size)) throw new Error('Draft index leak');
+const rendered = await Promise.all(entries.map(async entry => ({
+  entry, cover: resolveCover(entry.data.cover, entry.filePath), Content: (await render(entry)).Content,
+})));
+---
+<meta charset="utf-8" />
+{rendered.map(({entry, cover, Content}) => (
+  <article data-id={entry.id} data-public={String(!!visible.find(entry.collection, entry.id))} data-entry={entry.collection + '/' + entry.id}>
+    <h1>{entry.data.title}</h1>
+    {cover && <Image src={cover.source} width={cover.width} height={cover.height} alt={cover.alt} />}
+    <Content />
+  </article>
+))}
